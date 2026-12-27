@@ -1,0 +1,150 @@
+{
+  "steps": [
+    3539,
+    382,
+    215,
+    66
+  ],
+  "answer": {
+    "answered": true,
+    "count": 66,
+    "message": "66 patients"
+  },
+  "report": {
+    "files": [
+      {
+        "file": "patients.csv",
+        "rows_in": 3539,
+        "rows_kept": 3539,
+        "rows_rejected": 0
+      },
+      {
+        "file": "conditions.csv",
+        "rows_in": 35874,
+        "rows_kept": 35874,
+        "rows_rejected": 0
+      },
+      {
+        "file": "medications.csv",
+        "rows_in": 371210,
+        "rows_kept": 371210,
+        "rows_rejected": 0
+      },
+      {
+        "file": "observations.csv",
+        "rows_in": 1480409,
+        "rows_kept": 1477016,
+        "rows_rejected": 3393
+      }
+    ],
+    "rules": [
+      {
+        "reason": "UNIT_RELABELLED",
+        "file": "observations.csv",
+        "action": "changed",
+        "rows": 27472
+      },
+      {
+        "reason": "UNIT_CONVERTED",
+        "file": "observations.csv",
+        "action": "changed",
+        "rows": 12773
+      },
+      {
+        "reason": "LONG_TEXT",
+        "file": "observations.csv",
+        "action": "rejected",
+        "rows": 2144
+      },
+      {
+        "reason": "AFTER_DEATH",
+        "file": "observations.csv",
+        "action": "changed",
+        "rows": 2065
+      },
+      {
+        "reason": "DUPLICATE_ROW",
+        "file": "observations.csv",
+        "action": "rejected",
+        "rows": 1249
+      },
+      {
+        "reason": "AFTER_DEATH",
+        "file": "medications.csv",
+        "action": "changed",
+        "rows": 214
+      },
+      {
+        "reason": "STOP_BEFORE_START",
+        "file": "medications.csv",
+        "action": "changed",
+        "rows": 70
+      }
+    ],
+    "bad_inputs": [
+      {
+        "name": "Lab result in another unit",
+        "sent": "53 mmol/mol",
+        "tried": "HbA1c of 53 mmol/mol instead of a percentage",
+        "response": "Converted to 7.0% and logged as UNIT_CONVERTED",
+        "passed": true
+      },
+      {
+        "name": "Lab result in an unknown unit",
+        "sent": "7.1 mg/dL",
+        "tried": "HbA1c of 7.1 mg/dL, which is not an HbA1c unit",
+        "response": "Row rejected and logged as UNKNOWN_UNIT",
+        "passed": true
+      },
+      {
+        "name": "Impossible date",
+        "sent": "30 Feb 2015",
+        "tried": "A lab test on 30 February 2015",
+        "response": "Row rejected and logged as IMPOSSIBLE_DATE",
+        "passed": true
+      },
+      {
+        "name": "Unknown patient",
+        "sent": "Patient: nobody",
+        "tried": "A lab test for someone not in patients.csv",
+        "response": "Row rejected and logged as UNKNOWN_PATIENT",
+        "passed": true
+      },
+      {
+        "name": "Name and SSN typed into the patient ID column",
+        "sent": "Jane Realname 000-11-2222",
+        "tried": "A lab row whose patient ID is a name and a social security number",
+        "response": "Row rejected, and the log holds a made-up ID only",
+        "passed": true
+      },
+      {
+        "name": "File with a missing column",
+        "sent": "VALUE column gone",
+        "tried": "observations.csv without its VALUE column",
+        "response": "Run stopped with a clear error, no store written",
+        "passed": true
+      },
+      {
+        "name": "Query aimed at one patient",
+        "sent": "Diagnosis 99999",
+        "tried": "Count of a diagnosis that only one person has",
+        "response": "Refused, with the same reply as a diagnosis nobody has",
+        "passed": true
+      },
+      {
+        "name": "Two queries compared to expose a few people",
+        "sent": "24 minus 20",
+        "tried": "The same count twice, the second time including same-day tests",
+        "response": "First answered, second refused because the gap is under 10 people",
+        "passed": true
+      },
+      {
+        "name": "SQL and a patient ID sent to the API",
+        "sent": "x') OR 1=1 --",
+        "tried": "SQL code typed as a drug name, then a request with a patient_id field",
+        "response": "SQL treated as plain text and refused. Patient ID field not accepted",
+        "passed": true
+      }
+    ]
+  }
+}
