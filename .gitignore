@@ -1,0 +1,18 @@
+# Data, results and keys never belong in the repo
+*.csv
+*.zip
+*.duckdb
+*.sqlite
+.env*
+/data/
+/out/
+/attack-results/
+private/
+
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+node_modules/
+*.tsbuildinfo
+*.egg-info/

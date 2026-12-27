@@ -1,0 +1,21 @@
+[project]
+name = "clinical"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = ["duckdb==1.4.4", "fastapi", "uvicorn", "numpy", "httpx2"]
+
+[dependency-groups]
+dev = ["pytest", "ruff"]
+
+[project.scripts]
+clinical = "clinical.cli:main"
+
+[tool.uv]
+package = true
+
+[tool.pytest.ini_options]
+pythonpath = ["tests", "src"]
+testpaths = ["tests"]
+
+[tool.setuptools.package-data]
+clinical = ["units.json", "drug_names.json"]
