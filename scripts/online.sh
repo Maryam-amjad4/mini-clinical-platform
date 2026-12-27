@@ -11,6 +11,9 @@ if [ ! -f "$zip" ]; then
   exit 1
 fi
 command -v uv >/dev/null || python3 -m pip install --quiet uv
+# The editor may be setting up Python in the background. Separate folders keep the two from
+# waiting on each other.
+export UV_CACHE_DIR=/tmp/clinical-uv-cache UV_PROJECT_ENVIRONMENT=/tmp/clinical-venv UV_LINK_MODE=copy
 
 echo "Unpacking the data"
 rm -rf data
@@ -22,7 +25,7 @@ if [ -z "$patients" ]; then
 fi
 folder="$(dirname "$patients")"
 
-echo; echo "Running the pipeline, about a minute"
+echo; echo "Running the pipeline, one to three minutes"
 time uv run clinical run --data "$folder" --out out
 echo; uv run clinical answer --out out
 echo; echo "Recounting from the raw files"
